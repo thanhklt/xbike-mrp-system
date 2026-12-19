@@ -3957,3 +3957,56 @@ html[data-employee-theme="true"] .toast {
     font-size: 26px;
   }
 }
+@media (max-width: 700px) {
+  .material-list .pagination-size {
+    flex-basis: 100%;
+  }
+
+  .material-list .card .table-scroll table:not(dialog table) {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .material-list .card .table-scroll thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .material-list .card .table-scroll tbody {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .material-list .card .table-scroll tbody tr {
+    display: grid;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--border, #766858);
+    border-radius: 10px;
+  }
+
+  .material-list .card .table-scroll tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 7px 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+    border: 0;
+  }
+
+  .material-list .card .table-scroll td[data-label]::before {
+    content: attr(data-label);
+    margin-right: auto;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+}

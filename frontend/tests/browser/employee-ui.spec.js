@@ -316,14 +316,14 @@ test.describe("Employee UI specification verification (§14-19)", () => {
 
     const headers = await page.locator("table th").evaluateAll((ths) => ths.map((th) => th.textContent.trim()));
     expect(headers).not.toContain("Đơn giá");
-    expect(headers).toContain("Tồn kho");
+    expect(headers).toEqual(expect.arrayContaining(["Tồn thực tế", "Đang giữ", "Còn dùng"]));
 
     await page.goto("/nv/ton-kho/1");
     const dialog = page.locator("dialog.record-dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Lưu" })).toHaveCount(0);
     await expect(dialog.locator("input")).toHaveCount(0);
-    await expect(dialog.locator(".info-grid > div")).toHaveCount(7);
+    await expect(dialog.locator(".info-grid > div")).toHaveCount(9);
     expect(await dialog.locator(".info-grid").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length)).toBe(2);
 
     await page.screenshot({ path: "test-results/employee-05-inventory-1440x900.png", fullPage: true });
@@ -512,7 +512,7 @@ test.describe("Employee UI specification verification (§14-19)", () => {
     // 2. Stock quantity element is visible and within mobile viewport bounds
     const qtyElement = longRow.locator("> strong:last-child");
     await expect(qtyElement).toBeVisible();
-    await expect(qtyElement).toHaveText("88 cái");
+    await expect(qtyElement).toHaveText(/Tồn thực tế\s*88 cái/);
     const qtyBox = await qtyElement.boundingBox();
     expect(qtyBox).not.toBeNull();
     expect(qtyBox.x).toBeGreaterThan(0);

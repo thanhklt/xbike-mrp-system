@@ -22,6 +22,7 @@ export function ReportsPage() {
   const query = useResource(API.inventoryReport, submitted ?? {}, submitted !== null);
   const choices = useChoices(API.items);
   const report = query.data?.data;
+  const changed = submitted && JSON.stringify(reportQuery(form)) !== JSON.stringify(submitted);
 
   function change(event) {
     const { name, value } = event.target;
@@ -106,12 +107,20 @@ export function ReportsPage() {
             <Button type="submit" disabled={query.isFetching}>
               Xem báo cáo
             </Button>
-            <Button variant="secondary" onClick={() => setForm(defaultReportForm())}>
+            <Button variant="secondary" onClick={() => {
+              setForm(defaultReportForm());
+              setSubmitted(null);
+            }}>
               Xóa lọc
             </Button>
           </div>
         </form>
       </Card>
+      {changed && (
+        <p role="status">
+          Bộ lọc đã thay đổi. Bảng bên dưới vẫn dùng bộ lọc trước. Bấm “Xem báo cáo” để cập nhật.
+        </p>
+      )}
       <Card
         title={submitted ? periodLabel(report ?? submitted) : "Nhập – xuất – tồn theo mặt hàng"}
       >

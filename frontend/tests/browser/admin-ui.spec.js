@@ -140,7 +140,7 @@ test("ADM-01 overview displays 4 KPI cards in order, role distribution including
   expect(trafficCalls()).toEqual([{ khoang_thoi_gian: "hom_nay" }]);
   await expect(todayTab).toHaveAttribute("aria-pressed", "true");
   await expect(traffic.locator(".admin-card-subtitle")).toHaveText(
-    "Tổng hợp theo số lượng request mỗi giờ",
+    "Số yêu cầu truy cập theo giờ",
   );
   expect(await xLabels()).toEqual(["00h", "03h", "06h", "09h", "12h", "15h", "18h", "21h"]);
   // Hours after the current one (15h) are null: dots only at 00h..15h
@@ -158,7 +158,7 @@ test("ADM-01 overview displays 4 KPI cards in order, role distribution including
   await expect(traffic.locator(".admin-traffic-dot")).toHaveCount(7);
   expect(trafficCalls().at(-1)).toEqual({ khoang_thoi_gian: "7_ngay" });
   await expect(traffic.locator(".admin-card-subtitle")).toHaveText(
-    "Tổng hợp theo số lượng request mỗi ngày",
+    "Số yêu cầu truy cập theo ngày",
   );
   expect(await xLabels()).toEqual(["03/11", "04/11", "05/11", "06/11", "07/11", "08/11", "09/11"]);
   await expect(traffic.locator(".admin-traffic-line.is-average")).toHaveCount(0);

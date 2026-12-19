@@ -10,7 +10,7 @@ import {
   useWrite,
 } from "../../lib/api/useResources.js";
 import { useSave } from "../../lib/useSave.js";
-import { dateTime, money, nullable } from "../../lib/format.js";
+import { dateTime, formatDate, money, nullable } from "../../lib/format.js";
 import { PageHeader } from "../../components/PageHeader.jsx";
 import { Collection } from "../../components/Collection.jsx";
 import { RecordPanel, InfoGrid } from "../../components/RecordPanel.jsx";
@@ -34,17 +34,24 @@ import styles from "./ReceivingPage.module.css";
 const base = "/kho/phieu-nhap";
 export function ReceivingPage() {
   const { id } = useParams();
-  const [search] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
+  const supplierId = search.get("ncc_id");
   const requestId = search.get("yeu_cau_san_xuat_id");
   const shouldPrefill = id === "moi" && requestId !== null;
   const shortageQuery = useResource(API.shortages, {}, shouldPrefill);
   const shortages = shortageQuery.isFetching && !shortageQuery.isFetchedAfterMount
     ? { ...shortageQuery, isPending: true }
     : shortageQuery;
-  const collection = useCollection(API.receipts, {
-    sort: "-created_at",
-    ncc_id: search.get("ncc_id") || "",
-  });
+  const collection = useCollection(API.receipts, { sort: "-created_at" }, (params) =>
+    supplierId ? { ...params, ncc_id: supplierId } : params,
+  );
+  function clearSupplier() {
+    if (!supplierId) return;
+    const next = new URLSearchParams(search);
+    next.delete("ncc_id");
+    setSearch(next, { replace: true });
+    collection.setPage(1);
+  }
   const detail = useDetail(API.receipts, id);
   const catalog = useCatalog();
   const suppliers = useChoices(API.suppliers);
@@ -61,7 +68,20 @@ export function ReceivingPage() {
         }
       />
       <div className="stack">
+        {suppliers.isError && (
+          <div role="alert" className="actions">
+            Không tải được tên nhà cung cấp. Danh sách đang hiển thị mã thay thế.
+            <Button variant="secondary" onClick={() => suppliers.refetch()}>Thử lại</Button>
+          </div>
+        )}
+        {supplierId && (
+          <div className="actions">
+            Nhà cung cấp {suppliers.data?.find((entry) => String(entry.id) === supplierId)?.ten_ncc || `#${supplierId}`}
+            <Button variant="secondary" onClick={clearSupplier}>Bỏ lọc nhà cung cấp</Button>
+          </div>
+        )}
         <Collection
+          onReset={clearSupplier}
           collection={collection}
           allowReset
           pageSizes={[20, 50, 100]}
@@ -80,7 +100,7 @@ export function ReceivingPage() {
                 suppliers.data?.find((supplier) => supplier.id === row.ncc_id)?.ten_ncc ||
                 `NCC #${row.ncc_id}`,
             },
-            { key: "ngay_nhap", label: "Ngày nhập" },
+            { key: "ngay_nhap", label: "Ngày nhập", render: (row) => formatDate(row.ngay_nhap) },
             {
               key: "tong_tien",
               label: "Tổng tiền",
@@ -391,7 +411,7 @@ function ReceiptEditor({
         <>
           <InfoGrid
             entries={[
-              ["Ngày nhập", record.ngay_nhap],
+              ["Ngày nhập", formatDate(record.ngay_nhap)],
               ["Người lập", `Nhân viên #${record.nhan_vien_id}`],
               ["Tổng tiền", money(record.tong_tien)],
               ["Tạo lúc", dateTime(record.created_at)],

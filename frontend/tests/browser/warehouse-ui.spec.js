@@ -186,7 +186,7 @@ test("UC-11/12: editing a legacy unit preserves it and stopping explains that st
   await expect(units.locator("option:checked")).toHaveText("chiếc");
   await dialog.getByRole("button", { name: "Ngừng sử dụng…", exact: true }).click();
   await expect(confirmation(page)).toContainText(
-    "Mặt hàng, số dư tồn và chứng từ cũ vẫn sẽ được giữ nguyên số lượng nhưng không thể sử dụng mặt hàng.",
+    "Mặt hàng ngừng hoạt động không được dùng trong chứng từ mới.Giữ nguyên mặt hàng, số dư tồn và chứng từ cũ.",
   );
   await confirmation(page).getByRole("button", { name: "Hủy", exact: true }).click();
   expect(writes(state)).toEqual([]);
@@ -208,24 +208,27 @@ for (const [role, path] of [
     await page.goto(path);
     const component = page
       .locator("tbody tr")
-      .filter({ has: page.getByRole("link", { name: "MH-000001", exact: true }) });
+      .filter({ has: page.getByRole("link", { name: role === "nhan_vien" ? "FRAME-01" : "MH-000001", exact: true }) });
     await expect(component).toBeVisible();
     await expect(component.locator(".badge")).toHaveCount(0);
     await expect(component).not.toContainText(/Đang dùng|Ngừng dùng/);
     const finished = page
       .locator("tbody tr")
-      .filter({ has: page.getByRole("link", { name: "MH-000004", exact: true }) });
+      .filter({ has: page.getByRole("link", { name: role === "nhan_vien" ? "CITY-01" : "MH-000004", exact: true }) });
     await expect(finished.locator(".badge")).toHaveText("Đang dùng");
     await page.getByLabel("Loại mặt hàng", { exact: true }).selectOption("linh_kien");
+    if (role === "nhan_vien") {
+      await expect.poll(() => state.calls.filter((call) => call.path === "mat_hang").at(-1).params.loai_mat_hang).toBe("linh_kien");
+    }
     const requestCount = state.calls.filter((call) => call.path === "mat_hang").length;
     for (const status of ["true", "false"]) {
       await page.getByLabel("Trạng thái", { exact: true }).selectOption(status);
-      await page.getByRole("button", { name: "Lọc", exact: true }).click();
+      if (role === "quan_ly") await page.getByRole("button", { name: "Lọc", exact: true }).click();
       await expect(page.getByRole("alert")).toHaveText("Linh kiện không có trạng thái");
       expect(state.calls.filter((call) => call.path === "mat_hang")).toHaveLength(requestCount);
     }
     await page.getByLabel("Loại mặt hàng", { exact: true }).selectOption("thanh_pham");
-    await page.getByRole("button", { name: "Lọc", exact: true }).click();
+    if (role === "quan_ly") await page.getByRole("button", { name: "Lọc", exact: true }).click();
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect
       .poll(() =>

@@ -25,6 +25,8 @@ export function Collection({
   cycleFilters = false,
   syncDraftWithParams = false,
   allowReset = false,
+  onReset,
+  mobileLabels = false,
   pageSizes,
   optionLabels = {},
 }) {
@@ -168,6 +170,7 @@ export function Collection({
             setDraft(cleared);
             setFilterError(null);
             collection.filter(cleared);
+            onReset?.();
           }}
         >
           Xóa lọc
@@ -209,7 +212,12 @@ export function Collection({
         </div>
       )}
       <QueryState query={collection.query}>
-        <DataTable columns={columns} rows={collection.query.data?.data} caption={title} />
+        <DataTable
+          columns={columns}
+          rows={collection.query.data?.data}
+          caption={title}
+          mobileLabels={mobileLabels}
+        />
         <Pagination
           meta={collection.query.data?.meta}
           busy={collection.query.isFetching}

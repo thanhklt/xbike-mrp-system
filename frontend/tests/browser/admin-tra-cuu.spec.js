@@ -366,14 +366,16 @@ test.describe("employee inventory lookup", () => {
     await expect(dialog.locator(".info-grid dt")).toHaveText([
       "Mã hàng",
       "Loại hàng",
-      "Tồn kho hiện tại",
+      "Tồn thực tế",
+      "Đang giữ",
+      "Còn dùng được",
       "Tên mặt hàng",
       "Mã nội bộ",
       "Đơn vị tính",
       "Cập nhật tồn",
     ]);
     await expect(dialog.locator(".info-grid dd")).toHaveText([
-      "FRAME-01", "Linh kiện", "120 cái", "Khung xe", "MH-000001", "cái",
+      "FRAME-01", "Linh kiện", "120 cái", "0 cái", "120 cái", "Khung xe", "MH-000001", "cái",
       dateTime("2026-11-05T01:00:00Z"),
     ]);
     await expect(dialog.locator("input, select, textarea, form")).toHaveCount(0);

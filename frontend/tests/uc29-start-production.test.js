@@ -165,6 +165,10 @@ async function renderDashboard(name, records = []) {
   const state = { queries: [], metrics: [], table: null };
   const ports = {
     React, API, itemName,
+    useChoices: (path, params) => {
+      state.queries.push({ path, params });
+      return { data: records };
+    },
     useResource: (path, params) => {
       state.queries.push({ path, params });
       return { data: { data: path === API.requests ? records : [{ id: 5, ten_mat_hang: "Xe" }] } };
@@ -206,7 +210,7 @@ test("employee dashboard renders only requests waiting to start and approved col
     { ...row, id: 3, so_luong_can_san_xuat: 0 },
   ];
   const { html, state } = await renderDashboard("EmployeeDashboard", records);
-  assert.deepEqual(state.queries[0], { path: API.requests, params: { page: 1, page_size: 100, trang_thai: "dang_thuc_hien" } });
+  assert.deepEqual(state.queries[0], { path: API.requests, params: { trang_thai: "dang_thuc_hien" } });
   assert.equal(state.metrics[0].label, "Yêu cầu được giao");
   assert.deepEqual(state.table.rows, [records[0]]);
   assert.deepEqual(state.table.columns.map(({ key, label, numeric }) => ({ key, label, numeric })), [
