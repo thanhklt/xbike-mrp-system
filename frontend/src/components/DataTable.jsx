@@ -1,6 +1,6 @@
 import { Button } from "./Button.jsx";
 import { number } from "../lib/format.js";
-export function DataTable({ columns, rows = [], empty = "Chưa có dữ liệu phù hợp.", caption }) {
+export function DataTable({ columns, rows = [], mobileLabels = false, empty = "Chưa có dữ liệu phù hợp.", caption }) {
   return (
     <div className="table-scroll">
       <table>
@@ -19,7 +19,11 @@ export function DataTable({ columns, rows = [], empty = "Chưa có dữ liệu p
             rows.map((row) => (
               <tr key={row.id}>
                 {columns.map((column) => (
-                  <td key={column.key} className={column.numeric ? "numeric" : ""}>
+                  <td
+                    key={column.key}
+                    data-label={mobileLabels ? column.label : undefined}
+                    className={column.numeric ? "numeric" : ""}
+                  >
                     {column.render ? column.render(row) : (row[column.key] ?? "—")}
                   </td>
                 ))}

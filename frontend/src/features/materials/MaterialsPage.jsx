@@ -61,8 +61,9 @@ export function MaterialsPage({ mode = "manage" }) {
           }
         />
       )}
-      <div className={mode === "employee" ? "employee-inventory" : undefined}>
+      <div className={mode === "employee" ? "employee-inventory material-list" : "material-list"}>
         <Collection
+          mobileLabels
           collection={collection}
           title={mode === "employee" ? "Danh sách tồn kho" : "Danh sách"}
           filterIcon={mode === "employee"}
@@ -137,7 +138,7 @@ export function MaterialsPage({ mode = "manage" }) {
             ...(mode === "employee" ? [{ key: "loai_mat_hang", label: "Loại", render: (row) => ITEM_LABELS[row.loai_mat_hang] }] : []),
             {
               key: "so_luong_ton",
-              label: readOnly ? "Tồn kho" : "Tồn thực tế",
+              label: "Tồn thực tế",
               numeric: true,
               render: (row) => (
                 <>
@@ -146,22 +147,18 @@ export function MaterialsPage({ mode = "manage" }) {
                 </>
               ),
             },
-            ...(!readOnly
-              ? [
-                  {
-                    key: "so_luong_dang_giu",
-                    label: "Đang giữ",
-                    numeric: true,
-                    render: (row) => number(row.so_luong_dang_giu),
-                  },
-                  {
-                    key: "so_luong_con_dung",
-                    label: "Còn dùng",
-                    numeric: true,
-                    render: (row) => number(row.so_luong_con_dung),
-                  },
-                ]
-              : []),
+            {
+              key: "so_luong_dang_giu",
+              label: "Đang giữ",
+              numeric: true,
+              render: (row) => number(row.so_luong_dang_giu),
+            },
+            {
+              key: "so_luong_con_dung",
+              label: "Còn dùng",
+              numeric: true,
+              render: (row) => number(row.so_luong_con_dung),
+            },
             ...(showPrice
               ? [
                   {
@@ -238,7 +235,9 @@ export function MaterialsPage({ mode = "manage" }) {
                 entries={[
                   ["Mã hàng", snapshot?.data.sku],
                   ["Loại hàng", ITEM_LABELS[snapshot?.data.loai_mat_hang]],
-                  ["Tồn kho hiện tại", `${number(snapshot?.data.so_luong_ton)} ${unitLabel(snapshot?.data.don_vi_tinh) || ""}`],
+                  ["Tồn thực tế", quantity(snapshot.data.so_luong_ton, snapshot.data.don_vi_tinh)],
+                  ["Đang giữ", quantity(snapshot.data.so_luong_dang_giu, snapshot.data.don_vi_tinh)],
+                  ["Còn dùng được", quantity(snapshot.data.so_luong_con_dung, snapshot.data.don_vi_tinh)],
                   ["Tên mặt hàng", snapshot?.data.ten_mat_hang],
                   ["Mã nội bộ", snapshot?.data.ma_mat_hang],
                   ["Đơn vị tính", unitLabel(snapshot?.data.don_vi_tinh)],

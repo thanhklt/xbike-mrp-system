@@ -255,12 +255,12 @@ function TrafficCard() {
         <div>
           <div className="admin-card-title">
             <BarChart3 size={18} className="admin-title-icon" aria-hidden="true" />
-            <h2>Lưu lượng truy website</h2>
+            <h2>Lưu lượng truy cập website</h2>
           </div>
           <p className="admin-card-subtitle">
             {range === "hom_nay"
-              ? "Tổng hợp theo số lượng request mỗi giờ"
-              : "Tổng hợp theo số lượng request mỗi ngày"}
+              ? "Số yêu cầu truy cập theo giờ"
+              : "Số yêu cầu truy cập theo ngày"}
           </p>
           {showAverage && (
             <ul className="admin-traffic-legend">
@@ -574,8 +574,7 @@ function WarehouseDashboard() {
   );
 }
 function EmployeeDashboard() {
-  // Lọc "chưa bắt đầu" ở FE nên đọc đủ trang tối đa rồi mới cắt 5 dòng, tránh báo rỗng sai.
-  const requests = useResource(API.requests, { page: 1, page_size: 100, trang_thai: "dang_thuc_hien" });
+  const requests = useChoices(API.requests, { trang_thai: "dang_thuc_hien" });
   const items = useResource(API.catalog);
   return (
     <div className="employee-overview">
@@ -598,7 +597,7 @@ function EmployeeDashboard() {
       <Card title="Yêu cầu chờ bắt đầu sản xuất" action={<Link to="/nv/yeu-cau">Xem yêu cầu của tôi</Link>}>
         <QueryState query={requests}>
           <DataTable
-            rows={requests.data?.data
+            rows={requests.data
               ?.filter((row) => !row.started_at && row.so_luong_can_san_xuat > 0)
               .slice(0, 5)}
             empty="Không có yêu cầu chờ bắt đầu sản xuất."
@@ -665,7 +664,10 @@ function QuickStock({ showLegend = true }) {
                   <strong>{item.ten_mat_hang}</strong>
                   <small>{item.ma_mat_hang}</small>
                 </div>
-                <strong>{quantity(item.so_luong_ton, item.don_vi_tinh)}</strong>
+                <strong>
+                  <small>Tồn thực tế</small>
+                  {quantity(item.so_luong_ton, item.don_vi_tinh)}
+                </strong>
               </div>
             ))
           ) : (

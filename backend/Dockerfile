@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Bootstrap Poetry; application dependencies come exclusively from poetry.lock.
 RUN pip install --no-cache-dir "poetry==${POETRY_VERSION}"
-COPY pyproject.toml poetry.lock poetry.toml ./
+COPY pyproject.toml poetry.lock ./
 RUN if [ "$INSTALL_DEV" = "true" ]; then \
     poetry sync --with dev --no-ansi; \
     else \
